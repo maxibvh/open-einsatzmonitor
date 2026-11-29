@@ -1,0 +1,22 @@
+name: Neue Datenquelle
+description: Vorschlag für ein weiteres Bundesland oder eine andere Quelle
+labels: [datenquelle]
+body:
+  - type: input
+    attributes:
+      label: Region
+      placeholder: z. B. Niederösterreich
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Öffentliche Quelle (Link)
+    validations:
+      required: true
+  - type: checkboxes
+    attributes:
+      label: Voraussetzungen
+      options:
+        - label: Die Daten sind öffentlich und ohne Anmeldung abrufbar.
+          required: true
+        - label: Ich würde den Adapter selbst schreiben (siehe docs/adapter-schreiben.md).

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Einsatzmonitor.Core\Einsatzmonitor.Core.csproj" />
+    <ProjectReference Include="..\Einsatzmonitor.Quellen.Ooelfv\Einsatzmonitor.Quellen.Ooelfv.csproj" />
+    <ProjectReference Include="..\Einsatzmonitor.Quellen.Mock\Einsatzmonitor.Quellen.Mock.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Als Windows-Dienst bzw. systemd-Dienst lauffähig -->
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.*" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.*" />
+  </ItemGroup>
+
+</Project>

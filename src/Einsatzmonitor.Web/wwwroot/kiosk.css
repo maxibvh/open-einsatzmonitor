@@ -1,0 +1,93 @@
+:root {
+  --bg: #111418;
+  --panel: #1b2027;
+  --rand: #2c333d;
+  --text: #e8eaed;
+  --leise: #9aa3ad;
+  --brand: #d93025;
+  --technisch: #1a73e8;
+  --person: #f29900;
+  --bma: #a142f4;
+  --sonstige: #5f6368;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+  cursor: none; /* Kiosk: kein Mauszeiger */
+}
+
+body { display: grid; grid-template-rows: auto 1fr auto; }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  border-bottom: 1px solid var(--rand);
+}
+
+h1 { margin: 0; font-size: 2.2rem; }
+
+.uhr { text-align: right; }
+#uhrzeit { font-size: 2.6rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+#datum { color: var(--leise); }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(420px, 2fr) 3fr;
+  gap: 1.5rem;
+  padding: 1.5rem 2rem;
+  min-height: 0;
+}
+
+.liste { overflow-y: auto; min-height: 0; }
+h2 { margin: 0 0 1rem; font-size: 1.4rem; color: var(--leise); }
+.anzahl { background: var(--rand); color: var(--text); border-radius: 999px; padding: 0 .7rem; margin-left: .4rem; }
+
+ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; }
+
+.einsatz {
+  background: var(--panel);
+  border: 1px solid var(--rand);
+  border-left: 8px solid var(--farbe, var(--sonstige));
+  border-radius: 10px;
+  padding: .9rem 1.1rem;
+}
+
+.einsatz.neu { animation: blinken 1s ease-in-out 6; }
+
+@keyframes blinken {
+  50% { background: color-mix(in srgb, var(--farbe, var(--sonstige)) 35%, var(--panel)); }
+}
+
+.kopf { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.badge { background: var(--farbe, var(--sonstige)); color: #fff; font-weight: 700; padding: .15rem .6rem; border-radius: 6px; }
+.stufe { border: 1px solid var(--rand); padding: .1rem .5rem; border-radius: 6px; }
+.zeit { margin-left: auto; color: var(--leise); font-variant-numeric: tabular-nums; }
+.ort { font-size: 1.35rem; font-weight: 600; margin: .45rem 0 .2rem; }
+.bezirk, .ff { color: var(--leise); }
+
+.karte { border: 1px solid var(--rand); border-radius: 10px; overflow: hidden; min-height: 0; display: grid; place-items: center; }
+.karte iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+
+.leer { color: var(--leise); font-size: 1.2rem; }
+
+footer {
+  display: flex;
+  gap: 1.5rem;
+  padding: .6rem 2rem;
+  border-top: 1px solid var(--rand);
+  color: var(--leise);
+  font-size: .9rem;
+}
+
+.verbindung { color: var(--person); }
+.verbindung.ok { color: #34a853; }
+.hinweis { margin-left: auto; }

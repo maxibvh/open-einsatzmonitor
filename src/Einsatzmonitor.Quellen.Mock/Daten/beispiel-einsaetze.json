@@ -1,0 +1,46 @@
+[
+  {
+    "quelleId": "mock",
+    "externeId": "demo-001",
+    "art": "Brand",
+    "stufe": "1",
+    "ort": "Beispielgemeinde, Hauptstraße",
+    "bezirk": "Linz-Land",
+    "beginn": "2026-11-29T09:42:00+01:00",
+    "ende": null,
+    "feuerwehren": ["FF Beispielgemeinde", "FF Nachbarort"]
+  },
+  {
+    "quelleId": "mock",
+    "externeId": "demo-002",
+    "art": "Technisch",
+    "stufe": "1",
+    "ort": "B1, Höhe Kilometer 190",
+    "bezirk": "Wels-Land",
+    "beginn": "2026-11-29T10:05:00+01:00",
+    "ende": null,
+    "feuerwehren": ["FF Musterdorf"]
+  },
+  {
+    "quelleId": "mock",
+    "externeId": "demo-003",
+    "art": "Brandmeldealarm",
+    "stufe": "1",
+    "ort": "Gewerbepark Süd",
+    "bezirk": "Linz-Land",
+    "beginn": "2026-11-29T10:21:00+01:00",
+    "ende": null,
+    "feuerwehren": ["FF Beispielgemeinde"]
+  },
+  {
+    "quelleId": "mock",
+    "externeId": "demo-004",
+    "art": "Person",
+    "stufe": "2",
+    "ort": "Am Seeufer",
+    "bezirk": "Gmunden",
+    "beginn": "2026-11-29T08:10:00+01:00",
+    "ende": "2026-11-29T09:30:00+01:00",
+    "feuerwehren": ["FF Seeort", "FF Bergdorf", "Wasserrettung"]
+  }
+]

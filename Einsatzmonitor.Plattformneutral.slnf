@@ -1,0 +1,13 @@
+{
+  "solution": {
+    "path": "Einsatzmonitor.sln",
+    "projects": [
+      "src\\Einsatzmonitor.Core\\Einsatzmonitor.Core.csproj",
+      "src\\Einsatzmonitor.Quellen.Ooelfv\\Einsatzmonitor.Quellen.Ooelfv.csproj",
+      "src\\Einsatzmonitor.Quellen.Mock\\Einsatzmonitor.Quellen.Mock.csproj",
+      "src\\Einsatzmonitor.Web\\Einsatzmonitor.Web.csproj",
+      "tests\\Einsatzmonitor.Core.Tests\\Einsatzmonitor.Core.Tests.csproj",
+      "tests\\Einsatzmonitor.Quellen.Ooelfv.Tests\\Einsatzmonitor.Quellen.Ooelfv.Tests.csproj"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+[Unit]
+Description=Einsatzmonitor (Kiosk-Server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=notify
+User=einsatzmonitor
+WorkingDirectory=/opt/einsatzmonitor
+ExecStart=/opt/einsatzmonitor/Einsatzmonitor.Web
+Restart=always
+RestartSec=10
+Environment=DOTNET_NOLOGO=1
+
+[Install]
+WantedBy=multi-user.target

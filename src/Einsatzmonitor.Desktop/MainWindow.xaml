@@ -1,0 +1,26 @@
+﻿<Window x:Class="Einsatzmonitor.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Einsatzmonitor" Height="600" Width="900"
+        Background="#111418" Foreground="#E8EAED">
+    <!--
+        Platzhalter-Oberfläche: zeigt, dass Desktop und Core verbunden sind.
+        Migration Schritt 8: hier die v7-Oberfläche (Dark Mode, Tray, Toasts,
+        Sound, Statistik) übernehmen und auf den EinsatzPoller umstellen.
+    -->
+    <DockPanel Margin="16">
+        <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="0,12,0,0" Foreground="#9AA3AD" Text="Warte auf Daten …"/>
+        <TextBlock DockPanel.Dock="Top" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12" Text="Laufende Einsätze"/>
+        <ListView x:Name="EinsatzListe" Background="#1B2027" Foreground="#E8EAED" BorderBrush="#2C333D">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Beginn" Width="80" DisplayMemberBinding="{Binding Beginn, StringFormat=HH:mm}"/>
+                    <GridViewColumn Header="Art" Width="140" DisplayMemberBinding="{Binding Art}"/>
+                    <GridViewColumn Header="Stufe" Width="60" DisplayMemberBinding="{Binding Stufe}"/>
+                    <GridViewColumn Header="Ort" Width="280" DisplayMemberBinding="{Binding Ort}"/>
+                    <GridViewColumn Header="Bezirk" Width="140" DisplayMemberBinding="{Binding Bezirk}"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+    </DockPanel>
+</Window>

@@ -1,0 +1,52 @@
+name: Release
+
+# Auslösen mit: git tag v0.1.0 && git push origin v0.1.0
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  pakete:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Version aus Tag
+        shell: pwsh
+        run: echo "VERSION=$("${{ github.ref_name }}".TrimStart('v'))" >> $env:GITHUB_ENV
+
+      - name: Tests
+        run: dotnet test Einsatzmonitor.sln -c Release
+
+      - name: Desktop (win-x64)
+        run: dotnet publish src/Einsatzmonitor.Desktop -c Release -r win-x64 --self-contained -p:Version=${{ env.VERSION }} -p:PublishSingleFile=true -o out/einsatzmonitor-desktop-win-x64
+
+      - name: Kiosk-Server (win-x64)
+        shell: pwsh
+        run: |
+          dotnet publish src/Einsatzmonitor.Web -c Release -r win-x64 --self-contained -p:Version=${{ env.VERSION }} -o out/einsatzmonitor-web-win-x64
+          Copy-Item deploy/windows/* out/einsatzmonitor-web-win-x64/
+
+      - name: Kiosk-Server (linux-arm64, Raspberry Pi)
+        shell: pwsh
+        run: |
+          dotnet publish src/Einsatzmonitor.Web -c Release -r linux-arm64 --self-contained -p:Version=${{ env.VERSION }} -o out/einsatzmonitor-web-linux-arm64
+          Copy-Item deploy/raspberry-pi/* out/einsatzmonitor-web-linux-arm64/
+
+      - name: Packen
+        shell: pwsh
+        run: |
+          Get-ChildItem out -Directory | ForEach-Object {
+            Compress-Archive -Path "$($_.FullName)/*" -DestinationPath "out/$($_.Name)-v${{ env.VERSION }}.zip"
+          }
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*.zip
+          generate_release_notes: true

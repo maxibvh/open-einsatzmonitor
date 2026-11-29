@@ -1,0 +1,29 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  windows:
+    name: Windows (komplette Solution)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build Einsatzmonitor.sln -c Release
+      - run: dotnet test Einsatzmonitor.sln -c Release --no-build
+
+  linux:
+    name: Linux (ohne WPF – prüft Plattformunabhängigkeit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build Einsatzmonitor.Plattformneutral.slnf -c Release
+      - run: dotnet test Einsatzmonitor.Plattformneutral.slnf -c Release --no-build

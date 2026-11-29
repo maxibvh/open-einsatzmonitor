@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- Erlaubt Restore/Build der Solution auch auf Linux-CI-Runnern -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Einsatzmonitor.Core\Einsatzmonitor.Core.csproj" />
+    <ProjectReference Include="..\Einsatzmonitor.Quellen.Ooelfv\Einsatzmonitor.Quellen.Ooelfv.csproj" />
+    <ProjectReference Include="..\Einsatzmonitor.Quellen.Mock\Einsatzmonitor.Quellen.Mock.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Einsatzmonitor</title>
+  <link rel="stylesheet" href="kiosk.css">
+</head>
+<body>
+  <header>
+    <h1 id="titel">Einsatzmonitor</h1>
+    <div class="uhr">
+      <div id="uhrzeit">--:--:--</div>
+      <div id="datum"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="liste">
+      <h2>Laufende Einsätze <span id="anzahl" class="anzahl">0</span></h2>
+      <ul id="einsaetze"></ul>
+      <p id="leer" class="leer" hidden>Derzeit keine laufenden Einsätze.</p>
+    </section>
+
+    <section class="karte" id="karte-bereich">
+      <iframe id="karte" title="Einsatzkarte" referrerpolicy="no-referrer"></iframe>
+      <p id="karte-hinweis" class="leer" hidden>
+        Keine Karte konfiguriert – <code>Einsatzmonitor:KarteUrl</code> in appsettings.json setzen.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <span id="quelle"></span>
+    <span id="stand">Warte auf Daten …</span>
+    <span id="verbindung" class="verbindung">●</span>
+    <span class="hinweis">Kein offizielles Produkt · nicht zur Alarmierung</span>
+  </footer>
+
+  <script src="lib/signalr.min.js"></script>
+  <script src="kiosk.js"></script>
+</body>
+</html>

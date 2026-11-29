@@ -1,0 +1,13 @@
+name: Feature-Wunsch
+description: Idee für eine neue Funktion
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: Was soll der Einsatzmonitor können?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Wofür braucht ihr das?
+      description: Kurz der Anwendungsfall, z. B. "Bildschirm in der Fahrzeughalle".

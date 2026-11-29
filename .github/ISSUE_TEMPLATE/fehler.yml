@@ -1,0 +1,24 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: Was ist passiert?
+      description: Was hast du gemacht, was hast du erwartet, was kam stattdessen?
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Teil
+      options: [Desktop (Windows), Kiosk auf Windows, Kiosk auf Raspberry Pi, Datenquelle]
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version
+      placeholder: z. B. v0.5.0 (steht unten in der Kiosk-Ansicht)
+  - type: textarea
+    attributes:
+      label: Log-Auszug
+      render: text

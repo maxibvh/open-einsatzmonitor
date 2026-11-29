@@ -1,0 +1,15 @@
+<Project>
+  <!-- Gemeinsame Einstellungen für alle Projekte der Solution -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+
+    <Version>0.1.0</Version>
+    <Product>OpenEinsatzmonitor</Product>
+    <Authors>Max Arnitz</Authors>
+    <Copyright>© 2026 Max Arnitz</Copyright>
+    <RepositoryUrl>https://github.com/maxibvh/open-einsatzmonitor</RepositoryUrl>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Einsatzmonitor.Core\Einsatzmonitor.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Beispieldaten (frei erfunden) landen neben der Anwendung im Ordner Daten/ -->
+    <None Include="Daten\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
