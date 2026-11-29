@@ -36,7 +36,13 @@ public partial class MainWindow : Window
 
 	private readonly FeedService _feed = new FeedService();
 
-	private readonly NeuErkennung _neu = new NeuErkennung();
+	// Laufende Einsätze kommen über den Poller aus dem Core: gemeinsame, getestete
+	// Erkennung neuer Einsätze für Desktop und Kiosk (ersetzt die v7-NeuErkennung).
+	private Einsatzmonitor.Core.EinsatzPoller? _pollerFeld;
+
+	private Einsatzmonitor.Core.AbrufErgebnis? _letztesErgebnis;
+
+	private Einsatzmonitor.Core.EinsatzPoller Poller => _pollerFeld ??= new Einsatzmonitor.Core.EinsatzPoller(_feed.LaufendQuelle, TimeSpan.FromSeconds(30.0));
 
 	private readonly TrayService _tray = new TrayService();
 
@@ -242,6 +248,43 @@ public partial class MainWindow : Window
 		};
 	}
 
+	/// <summary>
+	/// Fragt die laufenden Einsätze über den Core-Poller ab. Wirft bei Fehlern wie früher,
+	/// damit Statusanzeige und kürzerer Wiederholversuch unverändert funktionieren.
+	/// </summary>
+	private async Task<FeedSnapshot> LaufendLadenAsync()
+	{
+		Exception? fehler = null;
+		void Merken(object? sender, Exception ex) => fehler = ex;
+		Poller.FehlerAufgetreten += Merken;
+		try
+		{
+			_letztesErgebnis = await Poller.AbrufenEinmalAsync();
+		}
+		finally
+		{
+			Poller.FehlerAufgetreten -= Merken;
+		}
+		if (_letztesErgebnis == null)
+		{
+			System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(fehler ?? new InvalidOperationException("Abruf fehlgeschlagen"));
+		}
+		return _feed.LaufendQuelle.LetzterSnapshot!;
+	}
+
+	/// <summary>Neue Einsätze laut Poller (beim ersten Abruf keine) mit ihren vollständigen OÖLFV-Daten.</summary>
+	private List<EinsatzDaten> NeueEinsaetze(FeedSnapshot laufend)
+	{
+		HashSet<string> ids = (_letztesErgebnis?.Neue ?? []).Select((Einsatzmonitor.Core.Einsatz e) => e.ExterneId).ToHashSet();
+		return laufend.Einsaetze.Where((EinsatzDaten d) => ids.Contains(d.Id)).ToList();
+	}
+
+	/// <summary>Hervorhebung "neu" für 15 Minuten, wie in v7.</summary>
+	private bool IstNeu(string id)
+	{
+		return _pollerFeld != null && _pollerFeld.IstNeu(OoelfvQuelle.QuellenId + ":" + id);
+	}
+
 	private async Task LadenAsync()
 	{
 		if (_ladeLaeuft)
@@ -256,11 +299,11 @@ public partial class MainWindow : Window
 		bool fensterSichtbar = FensterSichtbar;
 		try
 		{
-			Task<FeedSnapshot> task = _feed.LadenAsync("laufend");
+			Task<FeedSnapshot> task = LaufendLadenAsync();
 			Task<FeedSnapshot> bereichAufgabe = (((bereich != "laufend") & fensterSichtbar) ? _feed.LadenAsync(bereich) : null);
 			Task<BitmapSource?> karteAufgabe = (fensterSichtbar ? _feed.KarteLadenAsync(bereich) : null);
 			FeedSnapshot laufend = await task;
-			List<EinsatzDaten> neue = _neu.Verarbeiten(laufend.Einsaetze);
+			List<EinsatzDaten> neue = NeueEinsaetze(laufend);
 			_laufendAnzahl = Enumerable.Count(laufend.Einsaetze, (EinsatzDaten e) => e.IstLaufend);
 			_datenStand = laufend.Stand;
 			if (bereich == _bereich)
@@ -358,7 +401,7 @@ public partial class MainWindow : Window
 					_nachId[item.Id] = value;
 					_einsaetze.Add(value);
 				}
-				value.IstNeu = _neu.IstNeu(item.Id);
+				value.IstNeu = IstNeu(item.Id);
 				value.IstMeine = IstMeineFeuerwehr(item, begriffe);
 			}
 		}
@@ -849,7 +892,7 @@ public partial class MainWindow : Window
 		foreach (Einsatz item in _einsaetze)
 		{
 			item.ZeitAktualisieren();
-			item.IstNeu = _neu.IstNeu(item.Id);
+			item.IstNeu = IstNeu(item.Id);
 		}
 		StatusAnzeigen();
 	}

@@ -18,6 +18,16 @@ internal static class TestDaten
     public static readonly DateTimeOffset Spaeter = new(2026, 11, 29, 11, 0, 0, TimeSpan.FromHours(1));
 }
 
+/// <summary>Uhr, die nur auf Befehl weiterläuft.</summary>
+internal sealed class ManuelleZeit : TimeProvider
+{
+    private DateTimeOffset _jetzt = new(2026, 11, 29, 9, 0, 0, TimeSpan.Zero);
+
+    public override DateTimeOffset GetUtcNow() => _jetzt;
+
+    public void Vorstellen(TimeSpan dauer) => _jetzt += dauer;
+}
+
 internal sealed class FakeQuelle : IEinsatzQuelle
 {
     public Queue<IReadOnlyList<Einsatz>> Antworten { get; } = new();

@@ -20,7 +20,7 @@ public sealed class OoelfvOptionen
     /// <summary>Offizielle Übersichtskarte als JPG-Bild.</summary>
     public string KartenUrl => $"{BasisUrl.TrimEnd('/')}/img/karte_{BereichGeprueft}.jpg";
 
-    private string BereichGeprueft => Bereiche.Contains(Bereich) ? Bereich : "laufend";
+    public string BereichGeprueft => Bereiche.Contains(Bereich) ? Bereich : "laufend";
 }
 
 /// <summary>
@@ -38,8 +38,19 @@ public sealed class OoelfvQuelle(HttpClient http, OoelfvOptionen optionen) : IEi
     /// <summary>Höchstens alle 30 s abfragen (kleinste Stufe aus v7), damit viele Installationen den Server nicht belasten.</summary>
     public TimeSpan MinIntervall => TimeSpan.FromSeconds(30);
 
-    public async Task<IReadOnlyList<Einsatz>> AbrufenAsync(CancellationToken ct) =>
-        OoelfvMapper.Map(await HolenAsync(http, optionen.JsonUrl, ct).ConfigureAwait(false));
+    /// <summary>
+    /// Vollständige Daten des letzten Abrufs (mit Bezirks-ID, Feuerwehrnummern, Status …).
+    /// Die Desktop-App braucht diese Felder, die das quellenunabhängige Core-Modell nicht hat.
+    /// </summary>
+    public FeedSnapshot? LetzterSnapshot { get; private set; }
+
+    public async Task<IReadOnlyList<Einsatz>> AbrufenAsync(CancellationToken ct)
+    {
+        var bytes = await HolenAsync(http, optionen.JsonUrl, ct).ConfigureAwait(false);
+        var snapshot = FeedParser.Lesen(bytes, optionen.BereichGeprueft);
+        LetzterSnapshot = snapshot;
+        return OoelfvMapper.ZuEinsaetzen(snapshot);
+    }
 
     /// <summary>
     /// Lädt eine Adresse mit bis zu 3 Versuchen bei vorübergehenden Fehlern (Netzwerk, 502–504).

@@ -21,6 +21,11 @@ public sealed class FeedService
 
 	private OoelfvOptionen Optionen(string bereich) => new() { BasisUrl = BasisUrl, Bereich = bereich };
 
+	private OoelfvQuelle? _laufend;
+
+	/// <summary>Quelle für die laufenden Einsätze – wird vom EinsatzPoller des Core abgefragt.</summary>
+	public OoelfvQuelle LaufendQuelle => _laufend ??= new OoelfvQuelle(_http, Optionen("laufend"));
+
 	public string JsonUrl(string bereich) => Optionen(bereich).JsonUrl;
 
 	public string KartenUrl(string bereich) => Optionen(bereich).KartenUrl;
