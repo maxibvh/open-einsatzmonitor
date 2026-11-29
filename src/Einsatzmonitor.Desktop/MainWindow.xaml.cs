@@ -1,6 +1,7 @@
-﻿using System.Windows;
+﻿using System.Reflection;
+using System.Windows;
 using Einsatzmonitor.Core;
-using Einsatzmonitor.Quellen.Mock;
+using Einsatzmonitor.Quellen.Ooelfv;
 
 namespace Einsatzmonitor.Desktop;
 
@@ -13,8 +14,10 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        // TODO: Quelle aus Einstellungen wählen (OoelfvQuelle sobald das Mapping steht).
-        _poller = new EinsatzPoller(new MockQuelle(), TimeSpan.FromSeconds(60));
+        var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
+        // TODO (Migration Schritt 8): Bereich und Intervall aus den Einstellungen (wie v7: 30/60/120 s)
+        var quelle = new OoelfvQuelle(OoelfvQuelle.ErstelleHttpClient(version), new OoelfvOptionen());
+        _poller = new EinsatzPoller(quelle, TimeSpan.FromSeconds(60));
         _poller.AbrufAbgeschlossen += (_, ergebnis) => Dispatcher.Invoke(() => Anzeigen(ergebnis));
         _poller.FehlerAufgetreten += (_, ex) => Dispatcher.Invoke(() => StatusText.Text = $"Fehler: {ex.Message}");
 
@@ -31,7 +34,7 @@ public partial class MainWindow : Window
 
         StatusText.Text = $"Quelle: {_poller.Quelle.Anzeigename} · Stand {ergebnis.Zeitpunkt:HH:mm:ss}";
 
-        // TODO (aus v7): bei neuen Einsätzen Toast + Sound, aber nicht beim Erstabruf
+        // TODO (aus v7): bei neuen Einsätzen Toast + Signalton, aber nicht beim Erstabruf
         // if (!ergebnis.IstErstabruf && ergebnis.Aenderungen.Any(a => a.Art == AenderungsArt.Neu)) { ... }
     }
 }

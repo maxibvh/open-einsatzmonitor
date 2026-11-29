@@ -19,6 +19,7 @@ function farbeFuer(art) {
   if (a.includes("brand")) return "var(--brand)";
   if (a.includes("techn")) return "var(--technisch)";
   if (a.includes("person")) return "var(--person)";
+  if (a.includes("selbst")) return "var(--selbst)";
   return "var(--sonstige)";
 }
 
@@ -48,13 +49,18 @@ function anzeigen(daten) {
     if (neueSchluessel.has(`${e.quelleId}:${e.externeId}`)) li.classList.add("neu");
 
     const kopf = element("div", "kopf");
-    kopf.append(
-      element("span", "badge", e.art),
-      element("span", "stufe", `Stufe ${e.stufe}`),
-      element("span", "zeit", new Date(e.beginn).toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })));
+    kopf.append(element("span", "badge", e.art));
+    if (e.stufe) kopf.append(element("span", "stufe", `AS ${e.stufe}`));
+    kopf.append(element("span", "zeit", new Date(e.beginn).toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" })));
+    li.append(kopf);
 
-    li.append(kopf, element("div", "ort", e.ort));
-    if (e.bezirk) li.append(element("div", "bezirk", `Bezirk ${e.bezirk}`));
+    // Typ · Subtyp (Subtyp nur, wenn er etwas Neues sagt)
+    const typ = [e.typ, e.subtyp && e.subtyp !== e.typ ? e.subtyp : null].filter(Boolean).join(" · ");
+    if (typ) li.append(element("div", "typ", typ));
+
+    li.append(element("div", "ort", e.ort));
+    const zeile2 = [e.strasse, e.bezirk ? `Bezirk ${e.bezirk}` : null].filter(Boolean).join(" · ");
+    if (zeile2) li.append(element("div", "bezirk", zeile2));
     if (e.feuerwehren?.length) li.append(element("div", "ff", e.feuerwehren.join(" · ")));
     liste.append(li);
   }
@@ -62,25 +68,28 @@ function anzeigen(daten) {
   anzahl.textContent = daten.aktive.length;
   leer.hidden = daten.aktive.length > 0;
   stand.textContent = `Stand ${new Date(daten.zeitpunkt).toLocaleTimeString("de-AT")}`;
+  karteNeuLaden();
 }
 
 // ---------- Konfiguration & Karte ----------
+const karte = document.getElementById("karte");
+let karteAktiv = false;
+
+// Das Bild kommt vom eigenen Server (zwischengespeichert), nicht direkt vom OÖLFV.
+function karteNeuLaden() {
+  if (karteAktiv) karte.src = `api/karte?t=${Date.now()}`;
+}
+
 async function konfigLaden() {
   const k = await (await fetch("api/konfig")).json();
   document.getElementById("titel").textContent = k.titel;
   document.title = k.titel;
   document.getElementById("quelle").textContent = `Quelle: ${k.quelle} · alle ${k.intervallSekunden} s · v${k.version}`;
 
-  const karte = document.getElementById("karte");
-  if (k.karteUrl) {
-    karte.src = k.karteUrl;
-  } else {
-    karte.hidden = true;
-    document.getElementById("karte-hinweis").hidden = false;
-  }
-
-  // Karte stündlich neu laden, damit sie im Dauerbetrieb nicht einschläft
-  if (k.karteUrl) setInterval(() => { karte.src = k.karteUrl; }, 60 * 60 * 1000);
+  karteAktiv = k.karte;
+  karte.hidden = !k.karte;
+  document.getElementById("karte-hinweis").hidden = k.karte;
+  karteNeuLaden();
 }
 
 // ---------- Live-Verbindung ----------

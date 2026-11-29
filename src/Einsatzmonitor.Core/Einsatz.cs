@@ -3,6 +3,12 @@ namespace Einsatzmonitor.Core;
 /// <summary>
 /// Ein Einsatz, wie ihn eine Datenquelle liefert – unabhängig davon, woher er stammt.
 /// </summary>
+/// <param name="Art">Kategorie in Klartext, z. B. "Brand", "Technisch", "Person".</param>
+/// <param name="Stufe">Alarmstufe als Anzeige (z. B. "II"); leer, wenn die Quelle keine liefert.</param>
+/// <param name="Ort">Gemeinde bzw. Einsatzort.</param>
+/// <param name="Typ">Genauerer Einsatztyp, z. B. "Brand Wohnhaus".</param>
+/// <param name="Subtyp">Untertyp, falls vorhanden.</param>
+/// <param name="Strasse">Straße und Hausnummer, falls vorhanden.</param>
 public sealed record Einsatz(
     string QuelleId,
     string ExterneId,
@@ -14,7 +20,10 @@ public sealed record Einsatz(
     DateTimeOffset? Ende,
     IReadOnlyList<string> Feuerwehren,
     double? Lat = null,
-    double? Lon = null)
+    double? Lon = null,
+    string? Typ = null,
+    string? Subtyp = null,
+    string? Strasse = null)
 {
     /// <summary>Eindeutiger Schlüssel über alle Quellen hinweg.</summary>
     public string Schluessel => $"{QuelleId}:{ExterneId}";
@@ -38,5 +47,8 @@ public sealed record Einsatz(
         && Ende == andere.Ende
         && Lat == andere.Lat
         && Lon == andere.Lon
+        && Typ == andere.Typ
+        && Subtyp == andere.Subtyp
+        && Strasse == andere.Strasse
         && Feuerwehren.SequenceEqual(andere.Feuerwehren);
 }

@@ -8,14 +8,15 @@ Er läuft als Dienst im Hintergrund; ein Browser im Kiosk-Modus zeigt die Seite 
 | Schlüssel | Bedeutung | Beispiel |
 |---|---|---|
 | `Einsatzmonitor:Titel` | Überschrift | `"FF Musterdorf"` |
-| `Einsatzmonitor:Quelle` | `ooelfv` oder `mock` | `"ooelfv"` |
-| `Einsatzmonitor:IntervallSekunden` | Abfrageintervall (min. 60 bei OÖLFV) | `60` |
-| `Einsatzmonitor:KarteUrl` | Adresse der offiziellen OÖLFV-Übersichtskarte | – |
-| `Ooelfv:Url` | Adresse der OÖLFV-Schnittstelle | – |
+| `Einsatzmonitor:Quelle` | `ooelfv` (Standard) oder `mock` (Beispieldaten) | `"ooelfv"` |
+| `Einsatzmonitor:IntervallSekunden` | Abfrageintervall, mindestens 30 bei OÖLFV | `60` |
+| `Einsatzmonitor:KarteUrl` | Eigenes Kartenbild. Leer = offizielle OÖLFV-Übersichtskarte | `""` |
+| `Ooelfv:Bereich` | `laufend`, `6stunden`, `taeglich` oder `2tage` | `"laufend"` |
+| `Ooelfv:BasisUrl` | Basisadresse der Schnittstelle, normalerweise nicht ändern | `"https://cf-einsaetze.ooelfv.at/webext2"` |
 | `Urls` | Adresse des Servers. `http://0.0.0.0:5080` macht ihn im Netzwerk erreichbar | `"http://localhost:5080"` |
 
-> Hinweis zur Karte: Manche Seiten verbieten das Einbetten (X-Frame-Options). Bleibt der
-> Kartenbereich leer, blockiert die Seite das Einbetten.
+> Die Karte holt der Server selbst, höchstens einmal pro Intervall, und gibt sie an alle
+> Bildschirme weiter. Mehrere Bildschirme belasten den OÖLFV-Server dadurch nicht stärker.
 
 ## Windows
 

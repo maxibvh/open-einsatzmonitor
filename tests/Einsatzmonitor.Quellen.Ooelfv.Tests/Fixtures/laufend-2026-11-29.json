@@ -1,0 +1,151 @@
+{
+    "webext2": true,
+    "version": "1.3.1",
+    "title": "laufend",
+    "pubDate": "Sun, 29 Nov 2026 12:18:02 +0100",
+    "cnt_einsaetze": 3,
+    "cnt_feuerwehren": 3,
+    "einsaetze": {
+        "0": {
+            "einsatz": {
+                "num1": "E261105096",
+                "einsatzort": "VB - Frankenmarkt",
+                "startzeit": "Sun, 29 Nov 2026 11:01:57 +0100",
+                "inzeit": "",
+                "status": "offen",
+                "alarmstufe": "0",
+                "einsatzart": "SELBST",
+                "einsatztyp": {
+                    "id": "SELBST",
+                    "text": "Selbstst\u00e4ndiger Einsatz"
+                },
+                "einsatzsubtyp": {
+                    "id": "TETRA-SELBST",
+                    "text": "Einsatz od. Einsatz\u00fcbung"
+                },
+                "adresse": {
+                    "default": "Frankenmarkt",
+                    "earea": "Frankenmarkt",
+                    "emun": "Frankenmarkt",
+                    "efeanme": "",
+                    "estnum": "",
+                    "ecompl": ""
+                },
+                "wgs84": {
+                    "lng": "13.4171",
+                    "lat": "47.9764"
+                },
+                "bezirk": {
+                    "id": 13,
+                    "text": "V\u00f6cklabruck"
+                },
+                "feuerwehren": {
+                    "413129": {
+                        "feuerwehr": "Feuerwehr\/Florian Raspoldsedt (50129)"
+                    }
+                },
+                "feuerwehrenarray": {
+                    "0": {
+                        "fwnr": 413129,
+                        "fwname": "Feuerwehr\/Florian Raspoldsedt (50129)"
+                    }
+                },
+                "cntfeuerwehren": 1
+            }
+        },
+        "1": {
+            "einsatz": {
+                "num1": "E261105090",
+                "einsatzort": "WL - Thalheim bei Wels",
+                "startzeit": "Sun, 29 Nov 2026 10:00:02 +0100",
+                "inzeit": "",
+                "status": "offen",
+                "alarmstufe": "0",
+                "einsatzart": "SELBST",
+                "einsatztyp": {
+                    "id": "SELBST",
+                    "text": "Selbstst\u00e4ndiger Einsatz"
+                },
+                "einsatzsubtyp": {
+                    "id": "TETRA-SELBST",
+                    "text": "Einsatz od. Einsatz\u00fcbung"
+                },
+                "adresse": {
+                    "default": "Thalheim bei Wels",
+                    "earea": "Thalheim bei Wels",
+                    "emun": "Thalheim bei Wels",
+                    "efeanme": "",
+                    "estnum": "",
+                    "ecompl": ""
+                },
+                "wgs84": {
+                    "lng": "14.0475",
+                    "lat": "48.1381"
+                },
+                "bezirk": {
+                    "id": 14,
+                    "text": "Wels-Land"
+                },
+                "feuerwehren": {
+                    "414226": {
+                        "feuerwehr": "Feuerwehr\/Florian Am Thalbach (51226)"
+                    }
+                },
+                "feuerwehrenarray": {
+                    "0": {
+                        "fwnr": 414226,
+                        "fwname": "Feuerwehr\/Florian Am Thalbach (51226)"
+                    }
+                },
+                "cntfeuerwehren": 1
+            }
+        },
+        "2": {
+            "einsatz": {
+                "num1": "E261105083",
+                "einsatzort": "SE - Gro\u00dframing",
+                "startzeit": "Sun, 29 Nov 2026 08:18:11 +0100",
+                "inzeit": "",
+                "status": "offen",
+                "alarmstufe": "0",
+                "einsatzart": "SELBST",
+                "einsatztyp": {
+                    "id": "SELBST",
+                    "text": "Selbstst\u00e4ndiger Einsatz"
+                },
+                "einsatzsubtyp": {
+                    "id": "TETRA-SELBST",
+                    "text": "Einsatz od. Einsatz\u00fcbung"
+                },
+                "adresse": {
+                    "default": "Gro\u00dframing",
+                    "earea": "Gro\u00dframing",
+                    "emun": "Gro\u00dframing",
+                    "efeanme": "",
+                    "estnum": "",
+                    "ecompl": ""
+                },
+                "wgs84": {
+                    "lng": "14.5495",
+                    "lat": "47.8848"
+                },
+                "bezirk": {
+                    "id": 11,
+                    "text": "Steyr-Land"
+                },
+                "feuerwehren": {
+                    "411302": {
+                        "feuerwehr": "Feuerwehr\/Florian Gro\u00dframing (46302)"
+                    }
+                },
+                "feuerwehrenarray": {
+                    "0": {
+                        "fwnr": 411302,
+                        "fwname": "Feuerwehr\/Florian Gro\u00dframing (46302)"
+                    }
+                },
+                "cntfeuerwehren": 1
+            }
+        }
+    }
+}

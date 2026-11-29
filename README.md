@@ -8,8 +8,8 @@ und als Vollbild-Kiosk im Feuerwehrhaus.
 
 ![Kiosk-Ansicht mit Beispieldaten](docs/screenshots/kiosk-beispieldaten.png)
 
-> 🚧 **Status: v0.1 in Arbeit.** Der OÖLFV-Adapter wird gerade aus der bisherigen Desktop-App übernommen;
-> bis dahin laufen Desktop und Kiosk mit Beispieldaten.
+> 🚧 **Status: v0.1 in Arbeit.** Kiosk und Desktop zeigen bereits Live-Daten des OÖLFV.
+> Die vollständige Desktop-Oberfläche (Dark Mode, Tray, Benachrichtigungen) folgt mit v0.5.
 
 ## Funktionen
 
@@ -23,7 +23,7 @@ und als Vollbild-Kiosk im Feuerwehrhaus.
 
 | Quelle | Region | Status |
 |---|---|---|
-| OÖLFV | Oberösterreich | 🚧 in Arbeit |
+| OÖLFV | Oberösterreich | ✅ Einsätze und Übersichtskarte |
 | Beispieldaten | – | ✅ |
 | eigene | – | siehe [docs/adapter-schreiben.md](docs/adapter-schreiben.md) |
 

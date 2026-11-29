@@ -22,6 +22,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Echte API-Antworten für die Tests -->
+    <None Include="Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Einsatzmonitor.Quellen.Ooelfv\Einsatzmonitor.Quellen.Ooelfv.csproj" />
   </ItemGroup>
 
