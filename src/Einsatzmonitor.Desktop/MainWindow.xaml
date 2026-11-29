@@ -1,26 +1,932 @@
-﻿<Window x:Class="Einsatzmonitor.Desktop.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Einsatzmonitor" Height="600" Width="900"
-        Background="#111418" Foreground="#E8EAED">
-    <!--
-        Platzhalter-Oberfläche: zeigt, dass Desktop und Core verbunden sind.
-        Migration Schritt 8: hier die v7-Oberfläche (Dark Mode, Tray, Toasts,
-        Sound, Statistik) übernehmen und auf den EinsatzPoller umstellen.
-    -->
-    <DockPanel Margin="16">
-        <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="0,12,0,0" Foreground="#9AA3AD" Text="Warte auf Daten …"/>
-        <TextBlock DockPanel.Dock="Top" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12" Text="Laufende Einsätze"/>
-        <ListView x:Name="EinsatzListe" Background="#1B2027" Foreground="#E8EAED" BorderBrush="#2C333D">
-            <ListView.View>
-                <GridView>
-                    <GridViewColumn Header="Beginn" Width="80" DisplayMemberBinding="{Binding Beginn, StringFormat=HH:mm}"/>
-                    <GridViewColumn Header="Art" Width="140" DisplayMemberBinding="{Binding Art}"/>
-                    <GridViewColumn Header="Stufe" Width="60" DisplayMemberBinding="{Binding Stufe}"/>
-                    <GridViewColumn Header="Ort" Width="280" DisplayMemberBinding="{Binding Ort}"/>
-                    <GridViewColumn Header="Bezirk" Width="140" DisplayMemberBinding="{Binding Bezirk}"/>
-                </GridView>
-            </ListView.View>
-        </ListView>
-    </DockPanel>
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="Einsatzmonitor.Desktop.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ctl="clr-namespace:Einsatzmonitor.Desktop.Controls" Title="Einsatzmonitor OÖ" Icon="/Assets/app.ico" Width="1440" Height="880" MinWidth="980" MinHeight="600" WindowStartupLocation="CenterScreen" Background="{DynamicResource Brush.Window}" Foreground="{DynamicResource Brush.Text}" FontFamily="{StaticResource Font.UI}" FontSize="13" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" xmlns:ooelfveinsaetze="clr-namespace:Einsatzmonitor.Desktop">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="56" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0,0,0,1" UseAeroCaptionButtons="False" />
+  </WindowChrome.WindowChrome>
+  <Grid Name="Wurzel">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="56" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="30" />
+    </Grid.RowDefinitions>
+    <Border Grid.Row="0" Background="{DynamicResource Brush.Header}" BorderBrush="{DynamicResource Brush.Header.Dark}" BorderThickness="0,0,0,1" TextElement.Foreground="{DynamicResource Brush.Header.Text}">
+      <Grid Margin="14,0,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Width="36" Height="36" CornerRadius="10" Background="#FFFFFFFF">
+            <ctl:IconView Data="{StaticResource Icon.Flame}" Width="22" Height="22" Foreground="#C6141B" Fill="#C6141B" StrokeThickness="1.4" />
+          </Border>
+          <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+            <TextBlock Name="SeitenTitel" Text="Einsatzübersicht" FontSize="16" FontWeight="Bold" />
+            <TextBlock Text="Feuerwehreinsätze Oberösterreich" FontSize="11" Foreground="{DynamicResource Brush.Header.TextDim}" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="24,0,0,0">
+          <RadioButton Name="TabEinsaetze" GroupName="Seite" Style="{StaticResource Tab.Kopf}" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Liste der Einsätze (Strg+1)" Checked="Seite_Checked">
+            <StackPanel Orientation="Horizontal">
+              <ctl:IconView Data="{StaticResource Icon.List}" Width="16" Height="16" />
+              <TextBlock Text="Einsätze" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </RadioButton>
+          <RadioButton Name="TabStatistik" GroupName="Seite" Style="{StaticResource Tab.Kopf}" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Einsatzstatistik nach Einsatzarten und Bezirken (Strg+2)" Checked="Seite_Checked">
+            <StackPanel Orientation="Horizontal">
+              <ctl:IconView Data="{StaticResource Icon.PieChart}" Width="16" Height="16" />
+              <TextBlock Text="Statistik" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </RadioButton>
+        </StackPanel>
+        <Border Name="StatusPille" Grid.Column="2" Margin="16,0,0,0" VerticalAlignment="Center" CornerRadius="14" Padding="11,5" Background="{DynamicResource Brush.Header.Dark}" BorderBrush="{DynamicResource Brush.Header.PillBorder}" BorderThickness="1" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Verbindung wird aufgebaut …">
+          <StackPanel Orientation="Horizontal">
+            <Ellipse Name="StatusPunkt" Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource Brush.Header.TextDim}">
+              <FrameworkElement.Triggers>
+                <EventTrigger RoutedEvent="Loaded">
+                  <BeginStoryboard>
+                    <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                      <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.35" Duration="0:0:1.1" />
+                    </Storyboard>
+                  </BeginStoryboard>
+                </EventTrigger>
+              </FrameworkElement.Triggers>
+            </Ellipse>
+            <TextBlock Name="StatusText" Text="Verbinde …" Margin="8,0,0,0" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <StackPanel Grid.Column="4" VerticalAlignment="Center" Margin="0,0,14,0">
+          <TextBlock Name="UhrText" Text="00:00:00" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular" />
+          <TextBlock Name="DatumText" FontSize="10.5" HorizontalAlignment="Right" Foreground="{DynamicResource Brush.Header.TextDim}" />
+        </StackPanel>
+        <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+          <Button Name="GlockeKnopf" Style="{StaticResource Btn.Header}" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Benachrichtigungen ein/aus" Click="GlockeKnopf_Click">
+            <ctl:IconView x:Name="GlockeSymbol" Data="{StaticResource Icon.Bell}" Width="18" Height="18" />
+          </Button>
+          <Button Name="ThemeKnopf" Style="{StaticResource Btn.Header}" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Hell/Dunkel umschalten" Click="ThemeKnopf_Click">
+            <ctl:IconView x:Name="ThemeSymbol" Data="{StaticResource Icon.Sun}" Width="18" Height="18" />
+          </Button>
+          <Button Name="EinstellungenKnopf" Style="{StaticResource Btn.Header}" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Einstellungen" Click="Einstellungen_Click">
+            <ctl:IconView Data="{StaticResource Icon.Settings}" Width="18" Height="18" />
+          </Button>
+        </StackPanel>
+        <StackPanel Grid.Column="6" Orientation="Horizontal">
+          <Button Style="{StaticResource Btn.Caption}" ToolTip="Minimieren" WindowChrome.IsHitTestVisibleInChrome="True" Click="Minimieren_Click">
+            <ctl:IconView Data="{StaticResource Icon.WinMin}" Width="16" Height="16" StrokeThickness="1.4" />
+          </Button>
+          <Button Name="MaxKnopf" Style="{StaticResource Btn.Caption}" ToolTip="Maximieren" WindowChrome.IsHitTestVisibleInChrome="True" Click="Maximieren_Click">
+            <ctl:IconView x:Name="MaxSymbol" Data="{StaticResource Icon.WinMax}" Width="16" Height="16" StrokeThickness="1.4" />
+          </Button>
+          <Button Style="{StaticResource Btn.CaptionClose}" ToolTip="Schließen" WindowChrome.IsHitTestVisibleInChrome="True" Click="Schliessen_Click">
+            <ctl:IconView Data="{StaticResource Icon.WinClose}" Width="16" Height="16" StrokeThickness="1.4" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid Row="1" Margin="16,14,16,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Border Style="{StaticResource Segment.Host}" VerticalAlignment="Center" ToolTip="Zeitraum der angezeigten Einsätze">
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Name="RngLaufend" GroupName="Zeitraum" Tag="laufend" Style="{StaticResource Segment}" ToolTip="Laufende Einsätze (live)" Checked="Zeitraum_Checked">
+            <StackPanel Orientation="Horizontal">
+              <ctl:IconView Data="{StaticResource Icon.Radio}" Width="14" Height="14" StrokeThickness="2.2" />
+              <TextBlock Text="Laufend" Margin="6,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </RadioButton>
+          <RadioButton Name="Rng6h" GroupName="Zeitraum" Tag="6stunden" Content="6 Stunden" Style="{StaticResource Segment}" ToolTip="Offen oder in den letzten 6 Stunden" Checked="Zeitraum_Checked" />
+          <RadioButton Name="RngHeute" GroupName="Zeitraum" Tag="taeglich" Content="Heute" Style="{StaticResource Segment}" ToolTip="Alle Einsätze von heute" Checked="Zeitraum_Checked" />
+          <RadioButton Name="Rng2Tage" GroupName="Zeitraum" Tag="2tage" Content="2 Tage" Style="{StaticResource Segment}" ToolTip="Vorgestern bis heute (wird nur alle 15 Minuten neu erstellt)" Checked="Zeitraum_Checked" />
+        </StackPanel>
+      </Border>
+      <Border Name="SuchRahmen" Grid.Column="1" Style="{StaticResource Input.Rahmen}" Width="300" Margin="12,0,0,0" VerticalAlignment="Center">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ctl:IconView Data="{StaticResource Icon.Search}" Width="15" Height="15" Margin="11,0,8,0" Foreground="{DynamicResource Brush.TextTertiary}" />
+          <TextBlock Name="SuchPlatzhalter" Grid.Column="1" Text="Ort, Feuerwehr oder Stichwort …" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextTertiary}" IsHitTestVisible="False" TextTrimming="CharacterEllipsis" />
+          <TextBox Name="SuchBox" Grid.Column="1" Style="{StaticResource Input.Nackt}" ToolTip="Durchsucht Ort, Bezirk, Stichwort, Adresse und Feuerwehren (Strg+F)" TextChanged="SuchBox_TextChanged" />
+          <Border Name="SuchKuerzel" Grid.Column="2" Margin="0,0,8,0" Padding="5,1" CornerRadius="4" VerticalAlignment="Center" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" IsHitTestVisible="False">
+            <TextBlock Text="Strg+F" FontSize="10.5" Foreground="{DynamicResource Brush.TextTertiary}" />
+          </Border>
+          <Button Name="SucheLeerenKnopf" Grid.Column="2" Style="{StaticResource Btn.IconKlein}" Margin="0,0,4,0" Visibility="Collapsed" ToolTip="Suche leeren (Esc)" Click="SucheLeeren_Click">
+            <ctl:IconView Data="{StaticResource Icon.X}" Width="13" Height="13" />
+          </Button>
+        </Grid>
+      </Border>
+      <TextBlock Name="StatistikHinweis" Grid.Column="1" Grid.ColumnSpan="3" Margin="14,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.TextSecondary}" Text="Die Statistik wertet alle Einsätze des gewählten Zeitraums aus – ohne Such-, Bezirks- und Kachelfilter." />
+      <ComboBox Name="BezirkAuswahl" Grid.Column="2" Style="{StaticResource Combo}" Width="210" Margin="10,0,0,0" VerticalAlignment="Center" DisplayMemberPath="Name" ToolTip="Nur Einsätze aus einem Bezirk anzeigen" SelectionChanged="BezirkAuswahl_SelectionChanged" />
+      <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+        <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+          <TextBlock Name="CountdownText" Text="Aktualisierung in 60 s" FontSize="11.5" HorizontalAlignment="Right" Foreground="{DynamicResource Brush.TextSecondary}" Typography.NumeralAlignment="Tabular" />
+          <Border Name="CountdownSpur" Width="140" Height="3" CornerRadius="1.5" Margin="0,5,0,0" HorizontalAlignment="Right" Background="{DynamicResource Brush.Divider}">
+            <Border Name="CountdownBalken" Width="140" HorizontalAlignment="Left" CornerRadius="1.5" Background="{DynamicResource Brush.TextTertiary}" />
+          </Border>
+        </StackPanel>
+        <Button Name="AktualisierenKnopf" Style="{StaticResource Btn.Primary}" ToolTip="Jetzt neu laden (F5)" Click="Aktualisieren_Click">
+          <StackPanel Orientation="Horizontal">
+            <ctl:IconView Data="{StaticResource Icon.Refresh}" Width="15" Height="15" Foreground="#FFFFFFFF" RenderTransformOrigin="0.5,0.5">
+              <UIElement.RenderTransform>
+                <RotateTransform x:Name="AktualisierenDrehung" />
+              </UIElement.RenderTransform>
+            </ctl:IconView>
+            <TextBlock Text="Aktualisieren" Margin="8,0,0,0" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+    <StackPanel Grid.Row="2" Margin="16,12,16,0">
+      <UniformGrid Name="KachelLeiste" Rows="1" Columns="6">
+        <ToggleButton Name="KachelGesamt" Style="{StaticResource Kachel}" Margin="0,0,10,0" ToolTip="Alle Einsätze im gewählten Zeitraum – klicken setzt alle Filter zurück" Click="KachelGesamt_Click">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Kachel.Symbol}" Background="{DynamicResource Brush.Total.Bg}">
+              <ctl:IconView Data="{StaticResource Icon.Activity}" Width="19" Height="19" Foreground="{DynamicResource Brush.Total.Fg}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Name="ZahlGesamt" Text="–" Style="{StaticResource Kachel.Zahl}" />
+              <TextBlock Name="TextGesamt" Text="Einsätze" Style="{StaticResource Kachel.Text}" />
+            </StackPanel>
+          </Grid>
+        </ToggleButton>
+        <ToggleButton Name="KachelBrand" Tag="BRAND" Style="{StaticResource Kachel}" Margin="0,0,10,0" ToolTip="Brandeinsätze – klicken zum Ein-/Ausblenden" Click="KachelArt_Click">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Kachel.Symbol}" Background="{DynamicResource Brush.Brand.Bg}">
+              <ctl:IconView Data="{StaticResource Icon.Flame}" Width="19" Height="19" Foreground="{DynamicResource Brush.Brand.Fg}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Name="ZahlBrand" Text="–" Style="{StaticResource Kachel.Zahl}" />
+              <TextBlock Text="Brand" Style="{StaticResource Kachel.Text}" />
+            </StackPanel>
+            <ctl:IconView x:Name="AugeBrand" Grid.Column="2" Data="{StaticResource Icon.Eye}" Width="14" Height="14" VerticalAlignment="Top" Foreground="{DynamicResource Brush.TextTertiary}" />
+          </Grid>
+        </ToggleButton>
+        <ToggleButton Name="KachelTee" Tag="TEE" Style="{StaticResource Kachel}" Margin="0,0,10,0" ToolTip="Technische Einsätze (z. B. Verkehrsunfall, Sturmschaden) – klicken zum Ein-/Ausblenden" Click="KachelArt_Click">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Kachel.Symbol}" Background="{DynamicResource Brush.Tee.Bg}">
+              <ctl:IconView Data="{StaticResource Icon.Wrench}" Width="19" Height="19" Foreground="{DynamicResource Brush.Tee.Fg}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Name="ZahlTee" Text="–" Style="{StaticResource Kachel.Zahl}" />
+              <TextBlock Text="Technisch" Style="{StaticResource Kachel.Text}" />
+            </StackPanel>
+            <ctl:IconView x:Name="AugeTee" Grid.Column="2" Data="{StaticResource Icon.Eye}" Width="14" Height="14" VerticalAlignment="Top" Foreground="{DynamicResource Brush.TextTertiary}" />
+          </Grid>
+        </ToggleButton>
+        <ToggleButton Name="KachelSonst" Tag="SONSTIGE" Style="{StaticResource Kachel}" Margin="0,0,10,0" ToolTip="Sonstige Einsätze (z. B. Gasaustritt, Tierrettung) – klicken zum Ein-/Ausblenden" Click="KachelArt_Click">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Kachel.Symbol}" Background="{DynamicResource Brush.Sonst.Bg}">
+              <ctl:IconView Data="{StaticResource Icon.Alert}" Width="19" Height="19" Foreground="{DynamicResource Brush.Sonst.Fg}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Name="ZahlSonst" Text="–" Style="{StaticResource Kachel.Zahl}" />
+              <TextBlock Text="Sonstige" Style="{StaticResource Kachel.Text}" />
+            </StackPanel>
+            <ctl:IconView x:Name="AugeSonst" Grid.Column="2" Data="{StaticResource Icon.Eye}" Width="14" Height="14" VerticalAlignment="Top" Foreground="{DynamicResource Brush.TextTertiary}" />
+          </Grid>
+        </ToggleButton>
+        <ToggleButton Name="KachelSelbst" Tag="SELBST" Style="{StaticResource Kachel}" Margin="0,0,10,0" ToolTip="Selbstständige Einsätze bzw. Übungen (Funkmeldung der Feuerwehr) – klicken zum Ein-/Ausblenden" Click="KachelArt_Click">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Kachel.Symbol}" Background="{DynamicResource Brush.Selbst.Bg}">
+              <ctl:IconView Data="{StaticResource Icon.Radio}" Width="19" Height="19" Foreground="{DynamicResource Brush.Selbst.Fg}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Name="ZahlSelbst" Text="–" Style="{StaticResource Kachel.Zahl}" />
+              <TextBlock Text="Selbstständig" Style="{StaticResource Kachel.Text}" />
+            </StackPanel>
+            <ctl:IconView x:Name="AugeSelbst" Grid.Column="2" Data="{StaticResource Icon.Eye}" Width="14" Height="14" VerticalAlignment="Top" Foreground="{DynamicResource Brush.TextTertiary}" />
+          </Grid>
+        </ToggleButton>
+        <Border Style="{StaticResource Kachel.Statisch}" ToolTip="Summe der alarmierten Feuerwehren (aktuelle Filter)">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Kachel.Symbol}" Background="{DynamicResource Brush.Fw.Bg}">
+              <ctl:IconView Data="{StaticResource Icon.Truck}" Width="19" Height="19" Foreground="{DynamicResource Brush.Fw.Fg}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Name="ZahlFw" Text="–" Style="{StaticResource Kachel.Zahl}" />
+              <TextBlock Text="Feuerwehren" Style="{StaticResource Kachel.Text}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </UniformGrid>
+      <Border Name="WillkommenHinweis" Margin="0,12,0,0" Padding="14,10" CornerRadius="10" Visibility="Collapsed" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ctl:IconView Data="{StaticResource Icon.Info}" Width="18" Height="18" Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Margin="12,0,12,0" VerticalAlignment="Center" TextWrapping="Wrap">
+            <Run Text="Der Einsatzmonitor ist jetzt Open Source:" FontWeight="SemiBold" /> <Run Text="Gleiche Oberfläche, neue Basis – deine Einstellungen wurden übernommen. Neu dazu gibt es eine Vollbild-Ansicht für Bildschirme im Feuerwehrhaus. Quellcode: github.com/maxibvh/open-einsatzmonitor" /></TextBlock>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Style="{StaticResource Btn.Secondary}" Content="Einstellungen öffnen" Margin="0,0,8,0" Click="Einstellungen_Click" />
+            <Button Style="{StaticResource Btn.Primary}" Content="Verstanden" Padding="14,0" Click="WillkommenSchliessen_Click" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </StackPanel>
+    <Grid Name="EinsatzAnsicht" Row="3" Margin="16,12,16,12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MinWidth="520" />
+        <ColumnDefinition Width="12" />
+        <ColumnDefinition Name="RechteSpalte" Width="460" MinWidth="340" MaxWidth="1000" />
+      </Grid.ColumnDefinitions>
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="40" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Margin="2,0,4,4">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="Einsätze" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" />
+            <Border Style="{StaticResource Pill.Anzahl}" Margin="8,0,0,0" Background="{DynamicResource Brush.Card}">
+              <TextBlock Name="ListenAnzahl" Text="0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" />
+            </Border>
+          </StackPanel>
+          <StackPanel Name="FilterChips" Grid.Column="1" Orientation="Horizontal" Margin="14,0,8,0" VerticalAlignment="Center" ClipToBounds="True" />
+          <TextBlock Grid.Column="2" Text="Klick: Details · Doppelklick: Google Maps" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextTertiary}" />
+        </Grid>
+        <ListBox Name="EinsatzGrid" Grid.Row="1" Style="{StaticResource Liste.Einsaetze}" SelectionChanged="EinsatzGrid_SelectionChanged" MouseDoubleClick="EinsatzGrid_MouseDoubleClick">
+          <ItemsControl.GroupStyle>
+            <GroupStyle>
+              <GroupStyle.HeaderTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal" Margin="4,6,0,8">
+                    <TextBlock FontSize="13" FontWeight="Bold" Text="{Binding Name}" />
+                    <TextBlock FontSize="12.5" Foreground="{DynamicResource Brush.TextTertiary}" VerticalAlignment="Bottom" Text="{Binding ItemCount, StringFormat='  ·  {0}'}" />
+                  </StackPanel>
+                </DataTemplate>
+              </GroupStyle.HeaderTemplate>
+            </GroupStyle>
+          </ItemsControl.GroupStyle>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Grid Margin="12,10,10,10">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="48" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="24" />
+                </Grid.ColumnDefinitions>
+                <Grid Width="34" Height="34" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="{Binding GlockeHinweis}">
+                  <ctl:IconView Style="{StaticResource Icon.Glocke}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <Border Style="{StaticResource Badge.Stufe}" HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="{Binding HatAlarmstufe, Converter={StaticResource BoolZuSichtbar}}">
+                    <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding AlarmstufeZahl}" />
+                  </Border>
+                </Grid>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock FontSize="12" Foreground="{DynamicResource Brush.TextSecondary}" TextTrimming="CharacterEllipsis" Text="{Binding TypZeile}" ToolTip="{Binding TypZeile}" />
+                  <TextBlock FontSize="15" FontWeight="Bold" Margin="0,2,0,0" TextTrimming="CharacterEllipsis">
+                    <Run Text="{Binding Ort, Mode=OneWay}" /> <Run Text="{Binding BezirkGross, Mode=OneWay}" /></TextBlock>
+                  <TextBlock FontSize="12" Margin="0,3,0,0" Foreground="{DynamicResource Brush.TextSecondary}" TextTrimming="CharacterEllipsis">
+                    <Run Text="{Binding ZeitZeile, Mode=OneWay}" /> <Run Text="  ·  " Foreground="{DynamicResource Brush.TextTertiary}" /> <Run Text="{Binding FeuerwehrenKurz, Mode=OneWay}" /></TextBlock>
+                </StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="12,0,4,0">
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Border Style="{StaticResource Pill.Neu}" Visibility="{Binding IstNeu, Converter={StaticResource BoolZuSichtbar}}">
+                      <TextBlock Text="NEU" />
+                    </Border>
+                    <Border Style="{StaticResource Badge.Meine}" Margin="6,0,0,0" Padding="6,1" Visibility="{Binding IstMeine, Converter={StaticResource BoolZuSichtbar}}">
+                      <StackPanel Orientation="Horizontal">
+                        <ctl:IconView Data="{StaticResource Icon.Star}" Width="11" Height="11" StrokeThickness="1.6" Fill="{DynamicResource Brush.Mine.Fg}" />
+                        <TextBlock Text="Deine FW" Margin="4,0,0,0" FontSize="10.5" />
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                  <TextBlock FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Right" Margin="0,2,0,0" Typography.NumeralAlignment="Tabular" Text="{Binding DauerText}" />
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                    <Ellipse Style="{StaticResource Punkt.Status}" Width="7" Height="7" VerticalAlignment="Center" />
+                    <TextBlock FontSize="11.5" Margin="5,0,0,0" Foreground="{DynamicResource Brush.TextSecondary}" Text="{Binding DauerZeile2}" />
+                  </StackPanel>
+                </StackPanel>
+                <ctl:IconView Grid.Column="3" Data="{StaticResource Icon.ChevronRight}" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextSecondary}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ListBox>
+        <StackPanel Name="LeerAnzeige" Grid.Row="1" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="380">
+          <Border Width="58" Height="58" CornerRadius="29" HorizontalAlignment="Center" Background="{DynamicResource Brush.Card}">
+            <ctl:IconView x:Name="LeerSymbol" Data="{StaticResource Icon.Check}" Width="26" Height="26" Foreground="{DynamicResource Brush.TextSecondary}" />
+          </Border>
+          <TextBlock Name="LeerTitel" Text="Keine Einsätze" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,6" />
+          <TextBlock Name="LeerText" Style="{StaticResource Text.Hinweis}" TextAlignment="Center" FontSize="12.5" />
+          <Button Name="LeerKnopf" Style="{StaticResource Btn.Secondary}" Margin="0,16,0,0" HorizontalAlignment="Center" Content="Filter zurücksetzen" Click="LeerKnopf_Click" />
+        </StackPanel>
+      </Grid>
+      <GridSplitter Grid.Column="1" Style="{StaticResource Splitter}" ToolTip="Ziehen, um die Breite der Karte anzupassen" DragCompleted="Trenner_DragCompleted" />
+      <Grid Column="2">
+        <Grid.RowDefinitions>
+          <RowDefinition Name="KartenZeile" Height="50*" MinHeight="200" />
+          <RowDefinition Height="12" />
+          <RowDefinition Name="DetailZeile" Height="50*" MinHeight="220" />
+        </Grid.RowDefinitions>
+        <GridSplitter Grid.Row="1" Style="{StaticResource Splitter.Waagrecht}" ToolTip="Ziehen, um die Höhe der Karte anzupassen" DragCompleted="TrennerKarte_DragCompleted" />
+        <Border Style="{StaticResource Card}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="48" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Border Grid.Row="2" BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,1,0,0" Padding="12,8">
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <ctl:IconView Data="{StaticResource Icon.Radio}" Width="14" Height="14" StrokeThickness="2.2" Foreground="{DynamicResource Brush.AccentText}" />
+                <TextBlock Name="LiveZeile" Text="LIVE" FontSize="12" FontWeight="Bold" Margin="8,0,0,0" VerticalAlignment="Center" />
+              </StackPanel>
+            </Border>
+            <Grid Margin="16,0,10,0">
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Übersichtskarte" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <TextBlock Name="KarteStand" Margin="10,1,0,0" FontSize="11.5" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextTertiary}" />
+              </StackPanel>
+              <Button Name="KarteGrossKnopf" Style="{StaticResource Btn.IconKlein}" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="Karte groß anzeigen – mit Zoom" Click="KarteGross_Click">
+                <ctl:IconView Data="{StaticResource Icon.Expand}" Width="15" Height="15" />
+              </Button>
+            </Grid>
+            <Border Style="{StaticResource Trenner}" />
+            <Grid Name="OffizielleKarteHost" Row="1" Margin="1,0,1,1" Background="{DynamicResource Brush.MapBg}" Cursor="Hand" ToolTip="Klicken für große Ansicht mit Zoom" MouseLeftButtonUp="OffizielleKarte_Click">
+              <Image Name="OffizielleKarte" Stretch="Uniform" Margin="6" RenderOptions.BitmapScalingMode="HighQuality" />
+              <StackPanel Name="OffizielleKarteHinweis" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <ctl:IconView Data="{StaticResource Icon.Image}" Width="28" Height="28" Foreground="{DynamicResource Brush.TextTertiary}" />
+                <TextBlock Name="OffizielleKarteHinweisText" Text="Karte wird geladen …" Margin="0,8,0,0" HorizontalAlignment="Center" Foreground="{DynamicResource Brush.TextSecondary}" />
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+          <Grid>
+            <Grid Name="DetailPlatzhalter">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="48" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <TextBlock Text="Einsatz-Details" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="16,0" />
+              <Border Style="{StaticResource Trenner}" />
+              <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="280">
+                <Border Width="52" Height="52" CornerRadius="26" HorizontalAlignment="Center" Background="{DynamicResource Brush.Input}">
+                  <ctl:IconView Data="{StaticResource Icon.MapPin}" Width="24" Height="24" Foreground="{DynamicResource Brush.TextSecondary}" />
+                </Border>
+                <TextBlock Text="Kein Einsatz ausgewählt" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4" />
+                <TextBlock Text="Klicke links in der Liste auf einen Einsatz, um Ort, Zeiten und alle alarmierten Feuerwehren zu sehen." Style="{StaticResource Text.Hinweis}" TextAlignment="Center" />
+              </StackPanel>
+            </Grid>
+            <Grid Name="DetailInhalt" Visibility="Collapsed">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <Border Style="{StaticResource Band.Art}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Opacity="0.92">
+                      <ctl:IconView Data="{StaticResource Icon.Radio}" Width="13" Height="13" StrokeThickness="2.2" />
+                      <TextBlock FontSize="11.5" FontWeight="SemiBold" Margin="6,0,0,0" VerticalAlignment="Center" Text="{Binding StatusLang}" />
+                      <TextBlock FontSize="11.5" Margin="6,0,0,0" VerticalAlignment="Center" Text="{Binding KategorieText, StringFormat=· {0}}" />
+                    </StackPanel>
+                    <TextBlock FontSize="17" FontWeight="Bold" TextWrapping="Wrap" Margin="0,4,0,0" Text="{Binding Typ}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0" ToolTip="{Binding AlarmstufeText}" Visibility="{Binding HatAlarmstufe, Converter={StaticResource BoolZuSichtbar}}">
+                    <TextBlock FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" LineHeight="32" LineStackingStrategy="BlockLineHeight" Text="{Binding AlarmstufeZahl}" />
+                    <TextBlock Text="Alarmstufe" FontSize="10" HorizontalAlignment="Center" Opacity="0.85" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <ScrollViewer Name="DetailBereich" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="16,12,16,16">
+                  <Grid>
+                    <TextBlock Name="DetailNummer" FontSize="11.5" Foreground="{DynamicResource Brush.TextTertiary}" ToolTip="Einsatznummer" />
+                    <TextBlock HorizontalAlignment="Right" FontSize="11.5" Foreground="{DynamicResource Brush.TextSecondary}" Text="{Binding ZeitZeile}" />
+                  </Grid>
+                  <TextBlock FontSize="16" FontWeight="Bold" TextWrapping="Wrap" Margin="0,8,0,0" Text="{Binding Subtyp}" Visibility="{Binding HatSubtyp, Converter={StaticResource BoolZuSichtbar}}" />
+                  <TextBlock TextWrapping="Wrap" Margin="0,3,0,0" Foreground="{DynamicResource Brush.TextSecondary}">
+                    <Run Text="in" /> <Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" Text="{Binding Ort, Mode=OneWay}" /> <Run Text="/" /> <Run Text="{Binding BezirkName, Mode=OneWay}" /></TextBlock>
+                  <WrapPanel Margin="0,8,0,0">
+                    <Border Style="{StaticResource Pill.Neu}" Padding="7,2" Margin="0,0,6,0" Visibility="{Binding IstNeu, Converter={StaticResource BoolZuSichtbar}}">
+                      <TextBlock Text="NEU" FontSize="10.5" />
+                    </Border>
+                    <Border Style="{StaticResource Badge.Meine}" Visibility="{Binding IstMeine, Converter={StaticResource BoolZuSichtbar}}">
+                      <StackPanel Orientation="Horizontal">
+                        <ctl:IconView Data="{StaticResource Icon.Star}" Width="13" Height="13" StrokeThickness="1.6" Fill="{DynamicResource Brush.Mine.Fg}" />
+                        <TextBlock Text="Deine Feuerwehr" Margin="6,0,0,0" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Border>
+                  </WrapPanel>
+                  <Border Style="{StaticResource GrauBox}" Margin="0,6,0,0">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Strasse}" Visibility="{Binding HatStrasse, Converter={StaticResource BoolZuSichtbar}}" />
+                        <TextBlock TextWrapping="Wrap" Text="{Binding Ort}" />
+                        <TextBlock Style="{StaticResource Text.Label}" Margin="0,3,0,0" Text="{Binding KoordinatenText}" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Style="{StaticResource Btn.Rund}" Margin="10,0,0,0" VerticalAlignment="Center" ToolTip="Einsatzort in Google Maps öffnen" Click="GoogleMaps_Click">
+                        <ctl:IconView Data="{StaticResource Icon.Navigation}" Width="16" Height="16" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                  <Border Style="{StaticResource GrauBox}" Margin="0,10,0,0">
+                    <StackPanel>
+                      <Grid Margin="0,0,0,4">
+                        <TextBlock Foreground="{DynamicResource Brush.TextSecondary}" Text="{Binding FeuerwehrenImEinsatz}" />
+                        <TextBlock HorizontalAlignment="Right" FontSize="11.5" Foreground="{DynamicResource Brush.TextSecondary}">
+                          <Run Text="Dauer" /> <Run FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}" Text="{Binding DauerText, Mode=OneWay}" /></TextBlock>
+                      </Grid>
+                      <ItemsControl ItemsSource="{Binding Feuerwehren}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Grid Margin="0,5,0,0">
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                              </Grid.ColumnDefinitions>
+                              <TextBlock FontWeight="Bold" TextWrapping="Wrap" Text="{Binding Anzeige}" />
+                              <TextBlock Grid.Column="1" Style="{StaticResource Text.Label}" Margin="10,0,0,0" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" Text="{Binding Nummer}" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                  <WrapPanel Margin="0,14,0,0" HorizontalAlignment="Center">
+                    <Button Style="{StaticResource Btn.Secondary}" Margin="4,0,4,6" Padding="14,5" ToolTip="Einsatzort in Google Maps öffnen (Browser)" Click="GoogleMaps_Click">
+                      <StackPanel Orientation="Horizontal">
+                        <ctl:IconView Data="{StaticResource Icon.ExternalLink}" Width="14" Height="14" />
+                        <TextBlock Text="Google Maps" Margin="7,0,0,0" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Btn.Secondary}" Margin="4,0,4,6" Padding="14,5" ToolTip="Alle Angaben in die Zwischenablage kopieren" Click="DetailKopieren_Click">
+                      <StackPanel Orientation="Horizontal">
+                        <ctl:IconView Data="{StaticResource Icon.Copy}" Width="14" Height="14" />
+                        <TextBlock Name="KopierenText" Text="Kopieren" Margin="7,0,0,0" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </WrapPanel>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+    <Grid Name="StatistikAnsicht" Row="3" Margin="16,12,16,12" Visibility="Collapsed">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <UniformGrid Rows="1" Columns="5">
+        <Border Style="{StaticResource Kachel.Statisch}" Margin="0,0,10,0" ToolTip="Alle Einsätze im gewählten Zeitraum">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Kachel.Symbol}" Background="{DynamicResource Brush.Total.Bg}">
+              <ctl:IconView Data="{StaticResource Icon.Activity}" Width="19" Height="19" Foreground="{DynamicResource Brush.Total.Fg}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Name="StatGesamt" Text="–" Style="{StaticResource Kachel.Zahl}" />
+              <TextBlock Name="StatGesamtText" Text="Einsätze" Style="{StaticResource Kachel.Text}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Style="{StaticResource Kachel.Statisch}" Margin="0,0,10,0" ToolTip="Davon jetzt noch nicht beendet">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Kachel.Symbol}" Background="{DynamicResource Brush.Brand.Bg}">
+              <ctl:IconView Data="{StaticResource Icon.Radio}" Width="19" Height="19" Foreground="{DynamicResource Brush.Brand.Fg}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Name="StatLaufend" Text="–" Style="{StaticResource Kachel.Zahl}" />
+              <TextBlock Text="davon laufend" Style="{StaticResource Kachel.Text}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Style="{StaticResource Kachel.Statisch}" Margin="0,0,10,0" ToolTip="Summe der Feuerwehr-Alarmierungen (eine Feuerwehr kann mehrmals gezählt sein)">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Kachel.Symbol}" Background="{DynamicResource Brush.Fw.Bg}">
+              <ctl:IconView Data="{StaticResource Icon.Truck}" Width="19" Height="19" Foreground="{DynamicResource Brush.Fw.Fg}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Name="StatFeuerwehren" Text="–" Style="{StaticResource Kachel.Zahl}" />
+              <TextBlock Text="Feuerwehr-Alarmierungen" Style="{StaticResource Kachel.Text}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Style="{StaticResource Kachel.Statisch}" Margin="0,0,10,0" ToolTip="Durchschnittliche Dauer der bereits beendeten Einsätze">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Kachel.Symbol}" Background="{DynamicResource Brush.Tee.Bg}">
+              <ctl:IconView Data="{StaticResource Icon.Clock}" Width="19" Height="19" Foreground="{DynamicResource Brush.Tee.Fg}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Name="StatDauer" Text="–" Style="{StaticResource Kachel.Zahl}" />
+              <TextBlock Text="Ø Dauer (beendet)" Style="{StaticResource Kachel.Text}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Style="{StaticResource Kachel.Statisch}" ToolTip="Bezirk mit den meisten Einsätzen im gewählten Zeitraum">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Kachel.Symbol}" Background="{DynamicResource Brush.Mine.Row}">
+              <ctl:IconView Data="{StaticResource Icon.MapPin}" Width="19" Height="19" Foreground="{DynamicResource Brush.Mine.Fg}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+              <TextBlock Name="StatSpitze" Text="–" Style="{StaticResource Kachel.Zahl}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Name="StatSpitzeText" Text="Meiste Einsätze" Style="{StaticResource Kachel.Text}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </UniformGrid>
+      <Border Name="StatTipp" Grid.Row="1" Margin="0,12,0,0" Padding="14,8" CornerRadius="10" Visibility="Collapsed" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ctl:IconView Data="{StaticResource Icon.Info}" Width="17" Height="17" Foreground="{DynamicResource Brush.AccentText}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Margin="10,0,12,0" VerticalAlignment="Center" TextWrapping="Wrap" Text="Die Statistik zeigt gerade nur die laufenden Einsätze. Für einen aussagekräftigeren Überblick die letzten 2 Tage auswerten." />
+          <Button Grid.Column="2" Style="{StaticResource Btn.Secondary}" Content="Letzte 2 Tage auswerten" Padding="14,0" Click="StatZweiTage_Click" />
+        </Grid>
+      </Border>
+      <Grid Row="2" Margin="0,12,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="55*" />
+          <ColumnDefinition Width="12" />
+          <ColumnDefinition Width="45*" />
+        </Grid.ColumnDefinitions>
+        <Border Style="{StaticResource Card}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="56" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid Margin="18,0,12,0">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Einsätze nach Einsatzart" FontSize="15" FontWeight="Bold" />
+                <TextBlock Name="StatArtUntertitel" FontSize="11.5" Margin="0,1,0,0" Foreground="{DynamicResource Brush.TextTertiary}" />
+              </StackPanel>
+              <Border Name="StatBezirkChip" Style="{StaticResource Filterchip}" HorizontalAlignment="Right" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Name="StatBezirkChipText" VerticalAlignment="Center" />
+                  <Button Style="{StaticResource Btn.IconKlein}" Width="20" Height="20" Margin="4,0,0,0" ToolTip="Wieder alle Bezirke zeigen" Click="StatBezirkAlle_Click">
+                    <ctl:IconView Data="{StaticResource Icon.X}" Width="11" Height="11" StrokeThickness="2.6" />
+                  </Button>
+                </StackPanel>
+              </Border>
+            </Grid>
+            <Border Style="{StaticResource Trenner}" />
+            <Grid Row="1" Margin="18,14,18,10">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="200" />
+                <ColumnDefinition Width="250" />
+              </Grid.ColumnDefinitions>
+              <ctl:Tortendiagramm x:Name="Torte" MinHeight="200" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
+                <ItemsControl Name="StatLegende">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Style="{StaticResource Btn.Zeile}" Tag="{Binding Kategorie}" ToolTip="{Binding Hinweis}" IsEnabled="{Binding HatEinsaetze}" Click="Legende_Click" MouseEnter="Legende_MouseEnter" MouseLeave="Legende_MouseLeave">
+                        <Grid>
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="54" />
+                          </Grid.ColumnDefinitions>
+                          <Border Width="14" Height="14" CornerRadius="4" VerticalAlignment="Center" Style="{StaticResource Punkt.Art}" />
+                          <TextBlock Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center" Text="{Binding Bezeichnung}" />
+                          <TextBlock Grid.Column="2" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" Typography.NumeralAlignment="Tabular" Text="{Binding Anzahl}" />
+                          <TextBlock Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextSecondary}" Typography.NumeralAlignment="Tabular" Text="{Binding AnteilText}" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Height="1" Margin="10,8,10,8" Background="{DynamicResource Brush.Divider}" />
+                <Grid Margin="10,0">
+                  <TextBlock Text="Gesamt" Foreground="{DynamicResource Brush.TextSecondary}" />
+                  <TextBlock Name="StatLegendeGesamt" HorizontalAlignment="Right" FontWeight="Bold" FontSize="14" Margin="0,0,54,0" />
+                </Grid>
+                <TextBlock Text="Klick auf ein Stück oder eine Zeile zeigt diese Einsätze in der Liste." Style="{StaticResource Text.Hinweis}" Margin="10,12,10,0" />
+              </StackPanel>
+            </Grid>
+            <Border Grid.Row="2" BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,1,0,0" Padding="18,10,18,12">
+              <StackPanel>
+                <TextBlock Text="HÄUFIGSTE EINSATZGRÜNDE" Style="{StaticResource Text.Abschnitt}" Margin="0,0,0,6" />
+                <ItemsControl Name="StatGruende">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Margin="0,0,8,6" Padding="10,5" CornerRadius="14" Background="{DynamicResource Brush.Input}">
+                        <StackPanel Orientation="Horizontal">
+                          <Border Width="9" Height="9" CornerRadius="4.5" VerticalAlignment="Center" Style="{StaticResource Punkt.Art}" />
+                          <TextBlock Margin="7,0,0,0" VerticalAlignment="Center" Text="{Binding Typ}" />
+                          <TextBlock Margin="8,0,0,0" FontWeight="Bold" VerticalAlignment="Center" Text="{Binding AnzahlText}" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Name="StatGruendeLeer" Text="–" Foreground="{DynamicResource Brush.TextTertiary}" Visibility="Collapsed" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="56" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Margin="18,0,12,0" VerticalAlignment="Center">
+              <TextBlock Text="Bezirke mit den meisten Einsätzen" FontSize="15" FontWeight="Bold" />
+              <TextBlock Text="Klick: Aufteilung im Diagramm · Doppelklick: in der Liste zeigen" FontSize="11.5" Margin="0,1,0,0" Foreground="{DynamicResource Brush.TextTertiary}" />
+            </StackPanel>
+            <Border Style="{StaticResource Trenner}" />
+            <ListBox Name="StatBezirke" Grid.Row="1" Style="{StaticResource Liste.Rang}" Margin="8,8,8,8" SelectionChanged="StatBezirke_SelectionChanged" MouseDoubleClick="StatBezirke_MouseDoubleClick">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid Margin="10,8,12,8" Background="#00FFFFFF" ToolTip="{Binding Hinweis}">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="40" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="28" Height="28" CornerRadius="14" HorizontalAlignment="Left" VerticalAlignment="Center">
+                      <FrameworkElement.Style>
+                        <Style TargetType="{x:Type Border}">
+                          <Setter Property="Background" Value="{DynamicResource Brush.Input}" />
+                          <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.TextSecondary}" />
+                          <Style.Triggers>
+                            <DataTrigger Value="True" Binding="{Binding IstPodest}">
+                              <Setter Property="Background" Value="{DynamicResource Brush.Brand.Bg}" />
+                              <Setter Property="TextElement.Foreground" Value="{DynamicResource Brush.Brand.Fg}" />
+                            </DataTrigger>
+                            <DataTrigger Value="True" Binding="{Binding IstErster}">
+                              <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+                              <Setter Property="TextElement.Foreground" Value="#FFFFFFFF" />
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </FrameworkElement.Style>
+                      <TextBlock FontWeight="Bold" FontSize="12.5" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding RangText}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                      <Grid Height="8" Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="{Binding BrandBreite}" />
+                          <ColumnDefinition Width="{Binding TechnischBreite}" />
+                          <ColumnDefinition Width="{Binding SonstigeBreite}" />
+                          <ColumnDefinition Width="{Binding SelbstBreite}" />
+                          <ColumnDefinition Width="{Binding RestBreite}" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.ColumnSpan="5" CornerRadius="4" Background="{DynamicResource Brush.Input}" />
+                        <Border Grid.Column="0" Background="{DynamicResource Brush.Brand.Strong}" />
+                        <Border Grid.Column="1" Background="{DynamicResource Brush.Tee.Strong}" />
+                        <Border Grid.Column="2" Background="{DynamicResource Brush.Sonst.Strong}" />
+                        <Border Grid.Column="3" Background="{DynamicResource Brush.Selbst.Strong}" />
+                      </Grid>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="14,0,0,0" VerticalAlignment="Center" MinWidth="44">
+                      <TextBlock FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" Typography.NumeralAlignment="Tabular" Text="{Binding AnzahlText}" />
+                      <TextBlock FontSize="11" HorizontalAlignment="Right" Foreground="{DynamicResource Brush.TextSecondary}" Text="{Binding AnteilText}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ListBox>
+            <TextBlock Name="StatBezirkeLeer" Grid.Row="1" Text="Keine Einsätze im gewählten Zeitraum." Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextSecondary}" />
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+    <Border Grid.Row="4" Background="{DynamicResource Brush.TitleBar}" BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,1,0,0">
+      <Grid Margin="16,0">
+        <TextBlock VerticalAlignment="Center" FontSize="11" Foreground="{DynamicResource Brush.TextTertiary}">
+          <Run Text="Daten: Oö. Landes-Feuerwehrverband (einsaetze.ooelfv.at)" /> <Run Text="  ·  " /> <Run Text="Nur zur Information – keine Alarmierung" /></TextBlock>
+        <TextBlock Name="FusszeileRechts" VerticalAlignment="Center" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource Brush.TextTertiary}" Text="F5 Aktualisieren  ·  Strg+F Suchen  ·  Enter Google Maps  ·  Strg+C Kopieren" />
+      </Grid>
+    </Border>
+    <Grid Name="EinstellungenOverlay" Row="1" RowSpan="4" Visibility="Collapsed" Focusable="True" FocusVisualStyle="{x:Null}">
+      <Border Background="{DynamicResource Brush.Overlay}" MouseLeftButtonDown="Overlay_Klick" />
+      <Border HorizontalAlignment="Right" Width="460" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,0,0,0">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="58" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <Grid Margin="22,0,12,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <ctl:IconView Data="{StaticResource Icon.Settings}" Width="18" Height="18" />
+              <TextBlock Text="Einstellungen" FontSize="16" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <Button Style="{StaticResource Btn.Icon}" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="Schließen (Esc)" Click="EinstellungenSchliessen_Click">
+              <ctl:IconView Data="{StaticResource Icon.X}" Width="16" Height="16" />
+            </Button>
+          </Grid>
+          <Border Style="{StaticResource Trenner}" />
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="22,4,22,26">
+              <TextBlock Text="DARSTELLUNG" Style="{StaticResource Text.Abschnitt}" />
+              <Border Style="{StaticResource Segment.Host}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton Name="OptDunkel" GroupName="Theme" Style="{StaticResource Segment}" Checked="OptTheme_Checked">
+                    <StackPanel Orientation="Horizontal">
+                      <ctl:IconView Data="{StaticResource Icon.Moon}" Width="14" Height="14" />
+                      <TextBlock Text="Dunkel" Margin="7,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </RadioButton>
+                  <RadioButton Name="OptHell" GroupName="Theme" Style="{StaticResource Segment}" Checked="OptTheme_Checked">
+                    <StackPanel Orientation="Horizontal">
+                      <ctl:IconView Data="{StaticResource Icon.Sun}" Width="14" Height="14" />
+                      <TextBlock Text="Hell" Margin="7,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </RadioButton>
+                </StackPanel>
+              </Border>
+              <TextBlock Text="BENACHRICHTIGUNGEN" Style="{StaticResource Text.Abschnitt}" Margin="0,26,0,12" />
+              <CheckBox Name="OptBenachrichtigungen" Style="{StaticResource Schalter}" Checked="Opt_Geaendert" Unchecked="Opt_Geaendert">
+                <StackPanel>
+                  <TextBlock Text="Windows-Benachrichtigung bei neuen Einsätzen" />
+                  <TextBlock Text="Erscheint rechts unten, auch wenn das Fenster im Hintergrund ist." Style="{StaticResource Text.Hinweis}" />
+                </StackPanel>
+              </CheckBox>
+              <CheckBox Name="OptTon" Style="{StaticResource Schalter}" Checked="Opt_Geaendert" Unchecked="Opt_Geaendert">
+                <StackPanel>
+                  <TextBlock Text="Ton abspielen" />
+                  <TextBlock Text="Eigener Ton für Brände und für deine Feuerwehr." Style="{StaticResource Text.Hinweis}" />
+                </StackPanel>
+              </CheckBox>
+              <TextBlock Text="Benachrichtigen bei" Style="{StaticResource Text.Label}" Margin="0,6,0,8" />
+              <WrapPanel>
+                <CheckBox Name="OptMeldeBrand" Style="{StaticResource Chip}" Content="Brand" Checked="Opt_Geaendert" Unchecked="Opt_Geaendert" />
+                <CheckBox Name="OptMeldeTee" Style="{StaticResource Chip}" Content="Technisch" Checked="Opt_Geaendert" Unchecked="Opt_Geaendert" />
+                <CheckBox Name="OptMeldeSonst" Style="{StaticResource Chip}" Content="Sonstige" Checked="Opt_Geaendert" Unchecked="Opt_Geaendert" />
+                <CheckBox Name="OptMeldeSelbst" Style="{StaticResource Chip}" Content="Selbstständig" Checked="Opt_Geaendert" Unchecked="Opt_Geaendert" />
+              </WrapPanel>
+              <TextBlock Text="Nur für diesen Bezirk" Style="{StaticResource Text.Label}" Margin="0,8,0,8" />
+              <ComboBox Name="OptMeldeBezirk" Style="{StaticResource Combo}" DisplayMemberPath="Name" SelectionChanged="OptMeldeBezirk_SelectionChanged" />
+              <TextBlock Text="Meine Feuerwehr" Style="{StaticResource Text.Label}" Margin="0,16,0,8" />
+              <TextBox Name="OptMeineFw" Style="{StaticResource Input.Text}" TextChanged="OptMeineFw_TextChanged" />
+              <TextBlock Style="{StaticResource Text.Hinweis}" Margin="0,6,0,0" Text="Ortsname oder Nummer deiner Feuerwehr, z. B. „Stroheim“ oder „41021“ (mehrere mit Komma trennen). Einsätze mit dieser Feuerwehr werden mit ★ markiert und melden sich immer – auch wenn die Filter oben aus sind." />
+              <Button Style="{StaticResource Btn.Secondary}" HorizontalAlignment="Left" Margin="0,14,0,0" Click="TestBenachrichtigung_Click">
+                <StackPanel Orientation="Horizontal">
+                  <ctl:IconView Data="{StaticResource Icon.Bell}" Width="15" Height="15" />
+                  <TextBlock Text="Test-Benachrichtigung senden" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <TextBlock Text="PROGRAMM" Style="{StaticResource Text.Abschnitt}" Margin="0,26,0,12" />
+              <CheckBox Name="OptTray" Style="{StaticResource Schalter}" Checked="Opt_Geaendert" Unchecked="Opt_Geaendert">
+                <StackPanel>
+                  <TextBlock Text="Beim Schließen im Hintergrund weiterlaufen" />
+                  <TextBlock Text="Das Programm bleibt als Symbol neben der Uhr aktiv und meldet neue Einsätze. Beenden über Rechtsklick auf das Symbol." Style="{StaticResource Text.Hinweis}" />
+                </StackPanel>
+              </CheckBox>
+              <CheckBox Name="OptAutostart" Style="{StaticResource Schalter}" Checked="OptAutostart_Geaendert" Unchecked="OptAutostart_Geaendert">
+                <StackPanel>
+                  <TextBlock Text="Mit Windows starten" />
+                  <TextBlock Text="Startet beim Anmelden unsichtbar im Hintergrund." Style="{StaticResource Text.Hinweis}" />
+                </StackPanel>
+              </CheckBox>
+              <TextBlock Text="Automatisch aktualisieren alle" Style="{StaticResource Text.Label}" Margin="0,4,0,8" />
+              <Border Style="{StaticResource Segment.Host}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton Name="Opt30" GroupName="Intervall" Tag="30" Content="30 Sekunden" Style="{StaticResource Segment}" Checked="OptIntervall_Checked" />
+                  <RadioButton Name="Opt60" GroupName="Intervall" Tag="60" Content="1 Minute" Style="{StaticResource Segment}" Checked="OptIntervall_Checked" />
+                  <RadioButton Name="Opt120" GroupName="Intervall" Tag="120" Content="2 Minuten" Style="{StaticResource Segment}" Checked="OptIntervall_Checked" />
+                </StackPanel>
+              </Border>
+              <TextBlock Style="{StaticResource Text.Hinweis}" Margin="0,6,0,0" Text="Der Landes-Feuerwehrverband erstellt die Daten jede Minute neu (bei Starklast alle 5 Minuten)." />
+              <TextBlock Text="INFO" Style="{StaticResource Text.Abschnitt}" Margin="0,26,0,10" />
+              <TextBlock Name="InfoVersion" TextWrapping="Wrap" LineHeight="20" />
+              <WrapPanel Margin="0,8,0,0">
+                <Button Style="{StaticResource Btn.Link}" Content="einsaetze.ooelfv.at" Tag="https://einsaetze.ooelfv.at/" Margin="0,0,16,6" Click="Link_Click" />
+                <Button Style="{StaticResource Btn.Link}" Content="Protokoll-Ordner öffnen" Margin="0,0,16,6" Click="ProtokollOeffnen_Click" />
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+    <Grid Name="BildOverlay" Row="1" RowSpan="4" Visibility="Collapsed" Background="{DynamicResource Brush.Overlay}" Focusable="True" FocusVisualStyle="{x:Null}" MouseLeftButtonUp="BildOverlay_Klick">
+      <Border Margin="28,20,28,20" CornerRadius="12" Background="{DynamicResource Brush.Card}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="52" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <Grid Margin="16,0,10,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <ctl:IconView Data="{StaticResource Icon.Map}" Width="18" Height="18" />
+              <TextBlock Text="Übersichtskarte OÖ" FontSize="14" FontWeight="SemiBold" Margin="10,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Name="BildStand" FontSize="11.5" Margin="10,1,0,0" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextTertiary}" />
+              <TextBlock Text="Mausrad = zoomen · Ziehen = verschieben · Doppelklick = zoomen / zurück" Style="{StaticResource Text.Hinweis}" Margin="18,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+              <TextBlock Name="ZoomText" Text="100 %" Width="48" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource Brush.TextSecondary}" Typography.NumeralAlignment="Tabular" />
+              <Button Style="{StaticResource Btn.Icon}" ToolTip="Verkleinern (–)" Click="ZoomRaus_Click">
+                <ctl:IconView Data="{StaticResource Icon.Minus}" Width="16" Height="16" />
+              </Button>
+              <Button Style="{StaticResource Btn.Icon}" ToolTip="Vergrößern (+)" Click="ZoomRein_Click">
+                <ctl:IconView Data="{StaticResource Icon.Plus}" Width="16" Height="16" />
+              </Button>
+              <Button Style="{StaticResource Btn.Icon}" ToolTip="Ganze Karte zeigen (0)" Click="ZoomZurueck_Click">
+                <ctl:IconView Data="{StaticResource Icon.Crosshair}" Width="16" Height="16" />
+              </Button>
+              <Border Width="1" Height="20" Margin="6,0" Background="{DynamicResource Brush.Divider}" />
+              <Button Style="{StaticResource Btn.Icon}" ToolTip="Schließen (Esc)" Click="BildSchliessen_Click">
+                <ctl:IconView Data="{StaticResource Icon.X}" Width="16" Height="16" />
+              </Button>
+            </StackPanel>
+          </Grid>
+          <Border Style="{StaticResource Trenner}" />
+          <Border Name="ZoomFlaeche" Grid.Row="1" Margin="1,0,1,1" CornerRadius="0,0,11,11" ClipToBounds="True" Cursor="SizeAll" Background="{DynamicResource Brush.MapBg}" MouseWheel="Zoom_Mausrad" MouseLeftButtonDown="Zoom_Runter" MouseMove="Zoom_Bewegt" MouseLeftButtonUp="Zoom_Hoch">
+            <Image Name="BildGross" Stretch="Uniform" Margin="8" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0,0">
+              <UIElement.RenderTransform>
+                <TransformGroup>
+                  <ScaleTransform x:Name="ZoomSkala" />
+                  <TranslateTransform x:Name="ZoomVersatz" />
+                </TransformGroup>
+              </UIElement.RenderTransform>
+            </Image>
+          </Border>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
 </Window>

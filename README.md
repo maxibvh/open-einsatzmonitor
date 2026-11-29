@@ -8,8 +8,8 @@ und als Vollbild-Kiosk im Feuerwehrhaus.
 
 ![Kiosk-Ansicht mit Beispieldaten](docs/screenshots/kiosk-beispieldaten.png)
 
-> 🚧 **Status: v0.1 in Arbeit.** Kiosk und Desktop zeigen bereits Live-Daten des OÖLFV.
-> Die vollständige Desktop-Oberfläche (Dark Mode, Tray, Benachrichtigungen) folgt mit v0.5.
+> 🚧 **Status: auf dem Weg zu v0.5.** Kiosk und Desktop zeigen Live-Daten des OÖLFV,
+> die Desktop-App hat den vollen Funktionsumfang der bisherigen Version 7.
 
 ## Funktionen
 
@@ -17,7 +17,7 @@ und als Vollbild-Kiosk im Feuerwehrhaus.
 - Erkennung neuer, geänderter und beendeter Einsätze
 - Statistik nach Einsatzart und Bezirk
 - Kiosk-Ansicht mit Uhr und Einsatzkarte für Windows-PCs, Raspberry Pi und jeden Browser
-- Desktop-App für Windows *(Dark Mode, Tray, Benachrichtigungen – in Migration)*
+- Desktop-App für Windows: Hell/Dunkel, Filter, „Meine Feuerwehr“, Benachrichtigungen mit Signalton, Tray, Autostart
 
 ## Datenquellen
 

@@ -4,6 +4,20 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <!-- Tray-Symbol (NotifyIcon) aus Windows Forms, wie in v7 -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- WPF + WinForms zusammen: implizite usings wären mehrdeutig (Application, MessageBox ...) -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- DPI-Einstellung im Manifest ist für WPF richtig; der Hinweis gilt nur für reine WinForms-Apps -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <AssemblyTitle>Einsatzmonitor OÖ</AssemblyTitle>
+    <Description>Laufende Feuerwehreinsätze in Oberösterreich (Daten: OÖLFV)</Description>
+    <NeutralLanguage>de-AT</NeutralLanguage>
+    <!-- Decompilierter v7-Code: Nullable-Hinweise vorerst nicht als Warnung -->
+    <Nullable>annotations</Nullable>
     <!-- Erlaubt Restore/Build der Solution auch auf Linux-CI-Runnern -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
@@ -12,6 +26,10 @@
     <ProjectReference Include="..\Einsatzmonitor.Core\Einsatzmonitor.Core.csproj" />
     <ProjectReference Include="..\Einsatzmonitor.Quellen.Ooelfv\Einsatzmonitor.Quellen.Ooelfv.csproj" />
     <ProjectReference Include="..\Einsatzmonitor.Quellen.Mock\Einsatzmonitor.Quellen.Mock.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\*.wav;Assets\*.ico;Assets\*.png" />
   </ItemGroup>
 
 </Project>
