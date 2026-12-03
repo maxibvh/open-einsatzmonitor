@@ -5,6 +5,10 @@ Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen 
 ## [Unveröffentlicht]
 
 ### Neu
+- Desktop holt laufende Einsätze über den `EinsatzPoller` des Core; die v7-`NeuErkennung`
+  ist im Core aufgegangen: wieder auftauchende Einsätze lösen keine zweite Benachrichtigung aus,
+  neue Einsätze bleiben 15 Minuten hervorgehoben – jetzt auch im Kiosk
+- `AbrufErgebnis.Neue` und `EinsatzPoller.IstNeu()` im Core
 - Desktop-Oberfläche aus v7 übernommen: Hell/Dunkel, Zeiträume, Filter nach Art und Bezirk,
   „Meine Feuerwehr“, Detailansicht, Übersichtskarte, Statistik (Tortendiagramm, Bezirks-Rangliste),
   Tray mit Benachrichtigungen und Signalton, Autostart, Einzelinstanz
