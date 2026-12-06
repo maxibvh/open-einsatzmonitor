@@ -8,8 +8,12 @@ und als Vollbild-Kiosk im Feuerwehrhaus.
 
 ![Kiosk-Ansicht mit Beispieldaten](docs/screenshots/kiosk-beispieldaten.png)
 
-> 🚧 **Status: auf dem Weg zu v0.5.** Kiosk und Desktop zeigen Live-Daten des OÖLFV,
-> die Desktop-App hat den vollen Funktionsumfang der bisherigen Version 7.
+[![Build](https://github.com/maxibvh/open-einsatzmonitor/actions/workflows/build.yml/badge.svg)](https://github.com/maxibvh/open-einsatzmonitor/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/maxibvh/open-einsatzmonitor)](https://github.com/maxibvh/open-einsatzmonitor/releases/latest)
+[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-blue)](LICENSE)
+
+**Aktuelle Version: [v0.5.0](https://github.com/maxibvh/open-einsatzmonitor/releases/latest)** – Desktop-App
+und Kiosk mit Live-Daten des OÖLFV. Löst die bisherige „Einsatzmonitor 7.0“ ab; Einstellungen werden übernommen.
 
 ## Funktionen
 
